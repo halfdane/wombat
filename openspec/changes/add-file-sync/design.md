@@ -107,7 +107,8 @@ They never throw.
 - QtTest with `QTemporaryDir`, `QSignalSpy` and a 3 s timeout.
 - External programs are simulated with plain file operations: append, write-and-rename, `QFile::remove`, `QFile::rename`, `QDir::rename` of the parent.
 - Trashing uses `QFile::moveToTrash` with `XDG_DATA_HOME` pointing into the temp directory, so a real trash operation runs without touching the user's trash.
-- A stress test appends lines from a second thread while the main thread performs edits, and asserts that no line is lost.
+- A stress test appends lines from a second thread while the main thread performs edits, and asserts that every line of the final file is intact, that every edit ends as saved or conflict, and that the cache equals the disk after settling.
+  It cannot assert that no appended line is lost, because the documented race window makes that unavoidable without locking.
 - Write failures are provoked with a read-only directory and an oversized or invalid target.
 
 ## Risks / Trade-offs

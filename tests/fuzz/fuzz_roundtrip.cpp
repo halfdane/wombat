@@ -1,3 +1,4 @@
+#include "lineedits.h"
 #include "tododocument.h"
 
 #include <cstddef>
@@ -25,22 +26,22 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     TodoLine &line = document.line(target);
     switch (size > 1 ? data[1] % 6 : 0) {
     case 0:
-        line.setPriority('A');
+        setPriority(line, 'A');
         break;
     case 1:
-        line.complete(QDate(2024, 5, 2));
+        complete(line, QDate(2024, 5, 2));
         break;
     case 2:
-        line.uncomplete();
+        uncomplete(line);
         break;
     case 3:
-        line.setTag(QStringLiteral("due"), QStringLiteral("2024-07-01"));
+        setTag(line, QStringLiteral("due"), QStringLiteral("2024-07-01"));
         break;
     case 4:
-        line.removeTag(QStringLiteral("due"));
+        removeTag(line, QStringLiteral("due"));
         break;
     default:
-        line.setDescription(QStringLiteral("text"));
+        setDescription(line, QStringLiteral("text"));
         break;
     }
     for (qsizetype i = 0; i < document.lineCount(); ++i) {

@@ -1,6 +1,9 @@
 add_library(wombatcore STATIC
-    todoline.cpp
+    lineedits.cpp
+    lineparser.cpp
     tododocument.cpp
+    todoline.cpp
+    todosyntax.cpp
 )
 
 target_link_libraries(wombatcore PUBLIC Qt6::Core)

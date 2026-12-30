@@ -55,7 +55,7 @@ The system SHALL NOT report its own saves as external changes.
 - **THEN** the edit is reported once as a local change and no external change follows
 
 ### Requirement: Missing file
-The system SHALL treat a file as missing when its path no longer holds a regular file, whether it was deleted, moved, renamed, trashed or its directory disappeared.
+The system SHALL treat a file as missing when nothing exists at its path any more, whether it was deleted, moved, renamed, trashed or its directory disappeared.
 It SHALL keep the last known content, reject all edits and keep watching the path.
 
 #### Scenario: Deleted

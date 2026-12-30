@@ -1,0 +1,14 @@
+Checks: "-*,readability-function-size"
+WarningsAsErrors: "*"
+HeaderFilterRegex: "^.*/src/.*"
+CheckOptions:
+  - key: readability-function-size.LineThreshold
+    value: 40
+  - key: readability-function-size.StatementThreshold
+    value: 30
+  - key: readability-function-size.BranchThreshold
+    value: 10
+  - key: readability-function-size.ParameterThreshold
+    value: 5
+  - key: readability-function-size.NestingThreshold
+    value: 4

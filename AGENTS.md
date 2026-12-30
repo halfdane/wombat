@@ -37,6 +37,10 @@ This file adds repository facts.
 - Business logic goes into `wombatcore`, which depends on QtCore only.
 - QML and Kirigami code stays thin.
 - Do not add comments to code you write.
+- Functions stay at most 40 lines and 30 statements, source files under 250 lines (tests under 400).
+  `task lint` enforces this, so split by responsibility instead of raising limits.
+- Before writing code for a generic problem, consider an established library and compare ease of use, completeness, size and complexity.
+  Record the comparison in the change proposal or design.
 - Do not add or change dependencies unless the task requires it.
 
 ## Invariants

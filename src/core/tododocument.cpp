@@ -71,4 +71,22 @@ const QList<TodoLine> &TodoDocument::lines() const
     return m_lines;
 }
 
+std::optional<qsizetype> locateLine(const TodoDocument &document, const LineAnchor &anchor)
+{
+    if (anchor.index >= 0 && anchor.index < document.lineCount() && document.line(anchor.index).content() == anchor.expectedContent) {
+        return anchor.index;
+    }
+    std::optional<qsizetype> found;
+    for (qsizetype i = 0; i < document.lineCount(); ++i) {
+        if (document.line(i).content() != anchor.expectedContent) {
+            continue;
+        }
+        if (found) {
+            return std::nullopt;
+        }
+        found = i;
+    }
+    return found;
+}
+
 }

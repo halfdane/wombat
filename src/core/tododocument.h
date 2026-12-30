@@ -2,8 +2,15 @@
 
 #include "todoline.h"
 
+#include <optional>
+
 namespace wombat
 {
+
+struct LineAnchor {
+    qsizetype index = 0;
+    QByteArray expectedContent;
+};
 
 class TodoDocument
 {
@@ -22,5 +29,7 @@ private:
     bool m_hasByteOrderMark = false;
     QList<TodoLine> m_lines;
 };
+
+std::optional<qsizetype> locateLine(const TodoDocument &document, const LineAnchor &anchor);
 
 }

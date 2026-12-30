@@ -1,3 +1,4 @@
+#include "lineedits.h"
 #include "tododocument.h"
 
 #include <QtTest>
@@ -26,7 +27,7 @@ private Q_SLOTS:
         // spec: todotxt-format/Edits change only the edited line
         const QByteArray input = "first  task\r\nsecond +home\r\nthird\t@x\n";
         auto document = TodoDocument::fromBytes(input);
-        QCOMPARE(document.line(1).setPriority('B'), EditResult::Applied);
+        QCOMPARE(setPriority(document.line(1), 'B'), EditResult::Applied);
         QCOMPARE(document.toBytes(), QByteArray("first  task\r\n(B) second +home\r\nthird\t@x\n"));
         QCOMPARE(document.line(1).terminator(), LineTerminator::CrLf);
     }
@@ -35,17 +36,17 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Edits change only the edited line
         auto line = lineOf("Buy   milk  @shop");
-        QCOMPARE(line.setTag(QStringLiteral("foo"), QStringLiteral("bar")), EditResult::Applied);
+        QCOMPARE(setTag(line, QStringLiteral("foo"), QStringLiteral("bar")), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Buy   milk  @shop foo:bar"));
     }
 
-    void setPriority()
+    void setsPriority()
     {
         // spec: todotxt-format/Set and clear priority
         auto line = lineOf("2024-05-01 Write report");
-        QCOMPARE(line.setPriority('C'), EditResult::Applied);
+        QCOMPARE(setPriority(line, 'C'), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("(C) 2024-05-01 Write report"));
-        QCOMPARE(line.setPriority('D'), EditResult::Applied);
+        QCOMPARE(setPriority(line, 'D'), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("(D) 2024-05-01 Write report"));
         QCOMPARE(line.creationDate(), std::optional<QDate>(QDate(2024, 5, 1)));
     }
@@ -54,7 +55,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Set and clear priority
         auto line = lineOf("(C) Write report");
-        QCOMPARE(line.setPriority(std::nullopt), EditResult::Applied);
+        QCOMPARE(setPriority(line, std::nullopt), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Write report"));
     }
 
@@ -62,10 +63,10 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Set and clear priority
         auto line = lineOf("x 2024-05-02 Write report");
-        QCOMPARE(line.setPriority('A'), EditResult::NotApplicable);
+        QCOMPARE(setPriority(line, 'A'), EditResult::NotApplicable);
         QCOMPARE(line.content(), QByteArray("x 2024-05-02 Write report"));
         auto incomplete = lineOf("Write report");
-        QCOMPARE(incomplete.setPriority('a'), EditResult::Rejected);
+        QCOMPARE(setPriority(incomplete, 'a'), EditResult::Rejected);
         QCOMPARE(incomplete.content(), QByteArray("Write report"));
     }
 
@@ -73,7 +74,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Complete a task
         auto line = lineOf("(A) 2024-05-01 Write report");
-        QCOMPARE(line.complete(completionDay), EditResult::Applied);
+        QCOMPARE(complete(line, completionDay), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("x 2024-05-02 2024-05-01 Write report pri:A"));
         QVERIFY(line.isCompleted());
         QCOMPARE(line.completionDate(), std::optional<QDate>(completionDay));
@@ -84,7 +85,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Complete a task
         auto line = lineOf("Write report");
-        QCOMPARE(line.complete(completionDay), EditResult::Applied);
+        QCOMPARE(complete(line, completionDay), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("x 2024-05-02 Write report"));
         QVERIFY(!line.creationDate());
     }
@@ -93,7 +94,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Complete a task
         auto line = lineOf("x 2024-05-02 Write report");
-        QCOMPARE(line.complete(QDate(2024, 6, 1)), EditResult::NotApplicable);
+        QCOMPARE(complete(line, QDate(2024, 6, 1)), EditResult::NotApplicable);
         QCOMPARE(line.content(), QByteArray("x 2024-05-02 Write report"));
     }
 
@@ -101,7 +102,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Uncomplete a task
         auto line = lineOf("x 2024-05-02 2024-05-01 Write report pri:A");
-        QCOMPARE(line.uncomplete(), EditResult::Applied);
+        QCOMPARE(uncomplete(line), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("(A) 2024-05-01 Write report"));
         QCOMPARE(line.priority(), std::optional<char>('A'));
     }
@@ -110,9 +111,9 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Uncomplete a task
         auto line = lineOf("x 2024-05-02 Write report");
-        QCOMPARE(line.uncomplete(), EditResult::Applied);
+        QCOMPARE(uncomplete(line), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Write report"));
-        QCOMPARE(line.uncomplete(), EditResult::NotApplicable);
+        QCOMPARE(uncomplete(line), EditResult::NotApplicable);
         QCOMPARE(line.content(), QByteArray("Write report"));
     }
 
@@ -120,7 +121,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Set and remove tags
         auto line = lineOf("Pay rent due:2024-06-01");
-        QCOMPARE(line.setTag(QStringLiteral("due"), QStringLiteral("2024-07-01")), EditResult::Applied);
+        QCOMPARE(setTag(line, QStringLiteral("due"), QStringLiteral("2024-07-01")), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Pay rent due:2024-07-01"));
     }
 
@@ -128,21 +129,21 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Set and remove tags
         auto line = lineOf("Pay rent");
-        QCOMPARE(line.setTag(QStringLiteral("due"), QStringLiteral("2024-07-01")), EditResult::Applied);
+        QCOMPARE(setTag(line, QStringLiteral("due"), QStringLiteral("2024-07-01")), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Pay rent due:2024-07-01"));
-        QCOMPARE(line.setTag(QStringLiteral("bad key"), QStringLiteral("x")), EditResult::Rejected);
-        QCOMPARE(line.setTag(QStringLiteral("k"), QStringLiteral("a b")), EditResult::Rejected);
+        QCOMPARE(setTag(line, QStringLiteral("bad key"), QStringLiteral("x")), EditResult::Rejected);
+        QCOMPARE(setTag(line, QStringLiteral("k"), QStringLiteral("a b")), EditResult::Rejected);
     }
 
-    void removeTag()
+    void removesTag()
     {
         // spec: todotxt-format/Set and remove tags
         auto line = lineOf("Pay rent due:2024-06-01 +home");
-        QCOMPARE(line.removeTag(QStringLiteral("due")), EditResult::Applied);
+        QCOMPARE(removeTag(line, QStringLiteral("due")), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("Pay rent +home"));
-        QCOMPARE(line.removeTag(QStringLiteral("due")), EditResult::NotApplicable);
+        QCOMPARE(removeTag(line, QStringLiteral("due")), EditResult::NotApplicable);
         auto repeated = lineOf("a due:1 b due:2");
-        QCOMPARE(repeated.removeTag(QStringLiteral("due")), EditResult::Applied);
+        QCOMPARE(removeTag(repeated, QStringLiteral("due")), EditResult::Applied);
         QCOMPARE(repeated.content(), QByteArray("a b"));
     }
 
@@ -150,7 +151,7 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Replace the description
         auto line = lineOf("(A) 2024-05-01 Write report +work");
-        QCOMPARE(line.setDescription(QStringLiteral("Send report")), EditResult::Applied);
+        QCOMPARE(setDescription(line, QStringLiteral("Send report")), EditResult::Applied);
         QCOMPARE(line.content(), QByteArray("(A) 2024-05-01 Send report"));
         QCOMPARE(line.terminator(), LineTerminator::Lf);
     }
@@ -159,8 +160,8 @@ private Q_SLOTS:
     {
         // spec: todotxt-format/Replace the description
         auto line = lineOf("Write report");
-        QCOMPARE(line.setDescription(QStringLiteral("a\nb")), EditResult::Rejected);
-        QCOMPARE(line.setDescription(QStringLiteral("a\rb")), EditResult::Rejected);
+        QCOMPARE(setDescription(line, QStringLiteral("a\nb")), EditResult::Rejected);
+        QCOMPARE(setDescription(line, QStringLiteral("a\rb")), EditResult::Rejected);
         QCOMPARE(line.content(), QByteArray("Write report"));
     }
 };

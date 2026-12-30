@@ -15,6 +15,8 @@ Only Linux is supported.
 - `task build` builds everything.
 - `task test` runs all tests.
 - `task spec:validate` validates the OpenSpec files and checks that every requirement has a test.
+- `task lint` checks function size with clang-tidy and file length.
+- `task fuzz` runs the libFuzzer round-trip target for 30 seconds.
 - `task check` runs everything and must pass before a change is finished.
 
 ## Spec-driven workflow
@@ -44,6 +46,9 @@ If the code and a spec disagree, change the spec first.
 - Business logic goes into `wombatcore`, which depends on QtCore only.
 - UI code stays thin and uses Kirigami.
 - Write self-documenting code.
+- Keep functions at most 40 lines and 30 statements, and source files under 250 lines (tests under 400).
+- Split by responsibility instead of growing a class: parsing, reading and editing are separate units.
+- Prefer an established library over home-grown code when it fits, and justify the choice in the change proposal using ease of use, completeness, size and complexity.
 - Do not add comments unless a tool or convention requires them.
 - Do not add dependencies without a reason in the change proposal.
 

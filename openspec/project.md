@@ -15,7 +15,8 @@ It consists of a Kirigami desktop app and a Plasma widget that share one C++ cor
 
 - C++20, Qt 6, KDE Frameworks 6, CMake with ECM.
 - UI: QML with Kirigami and Kirigami Addons. Widget: Plasma 6 QML applet using the shared QML module.
-- Business logic lives in `wombatcore` (QtCore only, no GUI), exposed to QML through the `org.kde.wombat` module.
+- Business logic lives in `wombatcore` (QtCore only, no GUI, no I/O), exposed to QML through the `org.kde.wombat` module.
+- `wombatsync` (QtCore and KF6 CoreAddons) loads, watches and saves one todo.txt file through `TodoFile`.
 - Packaging and dev environment: Nix flake. Entry points are in `Taskfile.yml`.
 
 ## Conventions
@@ -25,6 +26,7 @@ It consists of a Kirigami desktop app and a Plasma widget that share one C++ cor
 - Specs live in `openspec/specs/<capability>/spec.md`. Changes go through `openspec/changes/`.
 - Every `### Requirement:` has at least one test containing the marker `spec: <capability>/<Requirement name>` in a comment under `tests/`.
 - `task check` must pass before a change is archived.
+- `task lint` enforces the size limits: functions at most 40 lines and 30 statements, source files under 250 lines, tests under 400.
 
 ## Capabilities (planned)
 

@@ -37,8 +37,16 @@ tasks:
       - openspec validate --all --strict
       - python3 scripts/check-traceability.py
 
+  lint:
+    desc: Check function size with clang-tidy and file length
+    deps: [configure]
+    cmds:
+      - python3 scripts/check-file-length.py
+      - clang-tidy -p build --quiet $(find src -name '*.cpp')
+
   check:
-    desc: Full check (specs, build, tests)
+    desc: Full check (specs, lint, build, tests)
     cmds:
       - task: spec:validate
+      - task: lint
       - task: test

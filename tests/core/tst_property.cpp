@@ -1,3 +1,4 @@
+#include "lineedits.h"
 #include "tododocument.h"
 
 #include <QRandomGenerator>
@@ -51,19 +52,19 @@ EditResult applyRandomEdit(TodoLine &line, QRandomGenerator &rng)
 {
     switch (rng.bounded(7)) {
     case 0:
-        return line.setPriority(rng.bounded(2) ? std::optional<char>('A' + rng.bounded(27)) : std::nullopt);
+        return setPriority(line, rng.bounded(2) ? std::optional<char>('A' + rng.bounded(27)) : std::nullopt);
     case 1:
-        return line.complete(rng.bounded(5) ? QDate(2024, 5, 2) : QDate());
+        return complete(line, rng.bounded(5) ? QDate(2024, 5, 2) : QDate());
     case 2:
-        return line.uncomplete();
+        return uncomplete(line);
     case 3:
-        return line.setTag(rng.bounded(2) ? QStringLiteral("due") : QStringLiteral("k y"), QStringLiteral("2024-07-01"));
+        return setTag(line, rng.bounded(2) ? QStringLiteral("due") : QStringLiteral("k y"), QStringLiteral("2024-07-01"));
     case 4:
-        return line.removeTag(rng.bounded(2) ? QStringLiteral("due") : QStringLiteral("pri"));
+        return removeTag(line, rng.bounded(2) ? QStringLiteral("due") : QStringLiteral("pri"));
     case 5:
-        return line.setDescription(QString::fromUtf8(randomLine(rng)));
+        return setDescription(line, QString::fromUtf8(randomLine(rng)));
     default:
-        return line.setDescription(QStringLiteral("a\nb"));
+        return setDescription(line, QStringLiteral("a\nb"));
     }
 }
 
