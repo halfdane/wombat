@@ -1,0 +1,36 @@
+version: "3"
+
+tasks:
+  configure:
+    desc: Configure the CMake build
+    cmds:
+      - cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    sources:
+      - CMakeLists.txt
+      - "**/CMakeLists.txt"
+    generates:
+      - build/build.ninja
+
+  build:
+    desc: Build everything
+    deps: [configure]
+    cmds:
+      - cmake --build build
+
+  test:
+    desc: Run all tests
+    deps: [build]
+    cmds:
+      - ctest --test-dir build --output-on-failure
+
+  spec:validate:
+    desc: Validate OpenSpec files and check that every requirement has a test
+    cmds:
+      - openspec validate --all --strict
+      - python3 scripts/check-traceability.py
+
+  check:
+    desc: Full check (specs, build, tests)
+    cmds:
+      - task: spec:validate
+      - task: test
