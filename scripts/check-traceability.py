@@ -10,7 +10,9 @@ TEST_SUFFIXES = {".cpp", ".h", ".qml", ".js", ".py"}
 
 
 def declared_requirements():
-    for spec in sorted((ROOT / "openspec" / "specs").glob("*/spec.md")):
+    spec_files = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
+    spec_files += sorted((ROOT / "openspec" / "changes").glob("*/specs/*/spec.md"))
+    for spec in spec_files:
         capability = spec.parent.name
         for name in REQUIREMENT.findall(spec.read_text(encoding="utf-8")):
             yield capability, name

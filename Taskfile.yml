@@ -23,6 +23,14 @@ tasks:
     cmds:
       - ctest --test-dir build --output-on-failure
 
+  fuzz:
+    desc: Build and run the libFuzzer round-trip target for 30 seconds
+    cmds:
+      - CC=clang CXX=clang++ cmake -S . -B build-fuzz -G Ninja -DWOMBAT_FUZZ=ON
+      - cmake --build build-fuzz --target fuzz_roundtrip
+      - mkdir -p build-fuzz/corpus
+      - build-fuzz/bin/fuzz_roundtrip -max_total_time=30 build-fuzz/corpus
+
   spec:validate:
     desc: Validate OpenSpec files and check that every requirement has a test
     cmds:

@@ -17,4 +17,5 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Test)
 
 enable_testing()
+add_subdirectory(src)
 add_subdirectory(tests)

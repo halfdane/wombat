@@ -19,6 +19,7 @@
             pkgs.ninja
             pkgs.pkg-config
             pkgs.clang-tools
+            pkgs.clang
             pkgs.gdb
             pkgs.python3
             pkgs.go-task
